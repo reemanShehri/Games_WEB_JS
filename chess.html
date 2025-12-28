@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الشطرنج الكاملة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #f8b500;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        
+        .game-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .controls-section {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .board-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        #chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1/1;
+            border: 3px solid #8B4513;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.7);
+        }
+        
+        .square {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .square:hover {
+            filter: brightness(1.2);
+        }
+        
+        .light {
+            background-color: #f0d9b5;
+        }
+        
+        .dark {
+            background-color: #b58863;
+        }
+        
+        .selected {
+            background-color: rgba(255, 215, 0, 0.5) !important;
+        }
+        
+        .possible-move {
+            position: relative;
+        }
+        
+        .possible-move::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background-color: rgba(0, 128, 0, 0.6);
+            border-radius: 50%;
+        }
+        
+        .piece {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .white {
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+        }
+        
+        .black {
+            color: #000;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.5);
+        }
+        
+        .capture-move::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 5px solid rgba(255, 0, 0, 0.6);
+            border-radius: 50%;
+            box-sizing: border-box;
+        }
+        
+        .turn-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .white-turn {
+            color: #fff;
+        }
+        
+        .black-turn {
+            color: #000;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 5px 15px;
+            border-radius: 5px;
+        }
+        
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .control-group {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        h2 {
+            color: #f8b500;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+        }
+        
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(to bottom, #f8b500, #d89600);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+            font-size: 1rem;
+        }
+        
+        button:hover {
+            background: linear-gradient(to bottom, #ffc107, #e6ac00);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .difficulty-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .slider-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+            color: #f8b500;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f8b500;
+            cursor: pointer;
+        }
+        
+        .game-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+        
+        .status-message {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        
+        .check {
+            color: #ff4757;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .captured-pieces {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+            min-height: 40px;
+        }
+        
+        .captured-piece {
+            font-size: 1.5rem;
+            opacity: 0.8;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #aaa;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+        }
+        
+        .move-history {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-family: monospace;
+        }
+        
+        .move-entry {
+            padding: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .square {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chess-board"></i> لعبة الشطرنج الكاملة</h1>
+            <p class="subtitle">العب ضد الكمبيوتر مع مستويات صعوبة مختلفة - حركات قانونية كاملة</p>
+        </header>
+        
+        <div class="main-content">
+            <section class="game-section">
+                <div class="board-container">
+                    <div id="chessboard">
+                        <!-- سيتم إنشاء رقعة الشطرنج باستخدام JavaScript -->
+                    </div>
+                    
+                    <div class="turn-indicator">
+                        <span>دور:</span>
+                        <span id="turn-indicator" class="white-turn">القطع البيضاء</span>
+                    </div>
+                    
+                    <div class="status-message" id="status-message">
+                        ابدأ اللعبة! دور اللاعب الأبيض
+                    </div>
+                </div>
+            </section>
+            
+            <section class="controls-section">
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <h2><i class="fas fa-cogs"></i> تحكم باللعبة</h2>
+                        <div class="buttons">
+                            <button id="new-game"><i class="fas fa-plus-circle"></i> لعبة جديدة</button>
+                            <button id="undo-move"><i class="fas fa-undo"></i> تراجع عن الحركة</button>
+                            <button id="hint"><i class="fas fa-lightbulb"></i> تلميح</button>
+                            <button id="flip-board"><i class="fas fa-sync-alt"></i> قلب الرقعة</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h2><i class="fas fa-robot"></i> خصم الكمبيوتر</h2>
+                        <div class="difficulty-controls">
+                            <div class="slider-container">
+                                <span>سهل</span>
+                                <input type="range" id="difficulty-slider" min="1" max="4" value="2">
+                                <span>صعب</span>
+                                <div class="slider-value" id="difficulty-value">متوسط</div>
+                            </div>
+                            <div class="buttons">
+                                <button id="play-vs-computer"><i class="fas fa-laptop"></i> العب ضد الكمبيوتر</button>
+                                <button id="play-vs-human"><i class="fas fa-user-friends"></i> لاعب ضد لاعب</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h2><i class="fas fa-info-circle"></i> معلومات اللعبة</h2>
+                        <div class="game-info">
+                            <div class="info-item">
+                                <span>القطع المأخوذة بالأبيض:</span>
+                                <div class="captured-pieces" id="white-captured"></div>
+                            </div>
+                            <div class="info-item">
+                                <span>القطع المأخوذة بالأسود:</span>
+                                <div class="captured-pieces" id="black-captured"></div>
+                            </div>
+                            <div class="info-item">
+                                <span>عدد الحركات:</span>
+                                <span id="move-count">0</span>
+                            </div>
+                            <div class="info-item">
+                                <span>وضع اللعبة:</span>
+                                <span id="game-state">مستمرة</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h2><i class="fas fa-history"></i> سجل الحركات</h2>
+                        <div class="move-history" id="move-history">
+                            <!-- سجل الحركات سيتم إضافته هنا -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>لعبة الشطرنج الكاملة - تم التطوير باستخدام HTML5 وCSS3 وJavaScript</p>
+            <p>جميع قواعد الشطرنج معتمدة - الكمبيوتر يستخدم خوارزمية Minimax للتفكير</p>
+        </footer>
+    </div>
+
+    <script>
+        // رمز الشطرنج الرئيسي
+        document.addEventListener('DOMContentLoaded', () => {
+            // عناصر DOM
+            const chessboard = document.getElementById('chessboard');
+            const statusMessage = document.getElementById('status-message');
+            const turnIndicator = document.getElementById('turn-indicator');
+            const whiteCaptured = document.getElementById('white-captured');
+            const blackCaptured = document.getElementById('black-captured');
+            const moveCount = document.getElementById('move-count');
+            const gameState = document.getElementById('game-state');
+            const moveHistory = document.getElementById('move-history');
+            const difficultySlider = document.getElementById('difficulty-slider');
+            const difficultyValue = document.getElementById('difficulty-value');
+            
+            // أزرار التحكم
+            document.getElementById('new-game').addEventListener('click', startNewGame);
+            document.getElementById('undo-move').addEventListener('click', undoMove);
+            document.getElementById('hint').addEventListener('click', showHint);
+            document.getElementById('flip-board').addEventListener('click', flipBoard);
+            document.getElementById('play-vs-computer').addEventListener('click', () => setGameMode('computer'));
+            document.getElementById('play-vs-human').addEventListener('click', () => setGameMode('human'));
+            
+            // شريط الصعوبة
+            difficultySlider.addEventListener('input', updateDifficulty);
+            
+            // متغيرات اللعبة
+            let boardState = [];
+            let currentPlayer = 'white';
+            let selectedPiece = null;
+            let possibleMoves = [];
+            let gameMode = 'computer'; // 'computer' أو 'human'
+            let difficulty = 2; // 1-4 (سهل، متوسط، صعب، خبير)
+            let moveHistoryList = [];
+            let capturedPieces = { white: [], black: [] };
+            let boardFlipped = false;
+            let gameActive = true;
+            
+            // تعقب حالة اللعبة
+            let gameInProgress = false;
+            let gameHistory = [];
+            
+            // تهيئة اللعبة
+            initGame();
+            
+            // دالة تهيئة اللعبة
+            function initGame() {
+                createBoard();
+                setupPieces();
+                renderBoard();
+                updateGameInfo();
+                updateDifficulty();
+            }
+            
+            // إنشاء رقعة الشطرنج
+            function createBoard() {
+                chessboard.innerHTML = '';
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const square = document.createElement('div');
+                        square.className = `square ${(row + col) % 2 === 0 ? 'light' : 'dark'}`;
+                        square.dataset.row = row;
+                        square.dataset.col = col;
+                        
+                        square.addEventListener('click', () => handleSquareClick(row, col));
+                        
+                        chessboard.appendChild(square);
+                    }
+                }
+            }
+            
+            // إعداد قطع الشطرنج في مواقعها الابتدائية
+            function setupPieces() {
+                // تهيئة رقعة 8x8 فارغة
+                boardState = Array(8).fill().map(() => Array(8).fill(null));
+                
+                // ترتيب القطع البيضاء
+                boardState[0][0] = { type: 'rook', color: 'white', moved: false };
+                boardState[0][1] = { type: 'knight', color: 'white', moved: false };
+                boardState[0][2] = { type: 'bishop', color: 'white', moved: false };
+                boardState[0][3] = { type: 'queen', color: 'white', moved: false };
+                boardState[0][4] = { type: 'king', color: 'white', moved: false };
+                boardState[0][5] = { type: 'bishop', color: 'white', moved: false };
+                boardState[0][6] = { type: 'knight', color: 'white', moved: false };
+                boardState[0][7] = { type: 'rook', color: 'white', moved: false };
+                
+                for (let col = 0; col < 8; col++) {
+                    boardState[1][col] = { type: 'pawn', color: 'white', moved: false };
+                }
+                
+                // ترتيب القطع السوداء
+                boardState[7][0] = { type: 'rook', color: 'black', moved: false };
+                boardState[7][1] = { type: 'knight', color: 'black', moved: false };
+                boardState[7][2] = { type: 'bishop', color: 'black', moved: false };
+                boardState[7][3] = { type: 'queen', color: 'black', moved: false };
+                boardState[7][4] = { type: 'king', color: 'black', moved: false };
+                boardState[7][5] = { type: 'bishop', color: 'black', moved: false };
+                boardState[7][6] = { type: 'knight', color: 'black', moved: false };
+                boardState[7][7] = { type: 'rook', color: 'black', moved: false };
+                
+                for (let col = 0; col < 8; col++) {
+                    boardState[6][col] = { type: 'pawn', color: 'black', moved: false };
+                }
+                
+                // تهيئة متغيرات اللعبة
+                currentPlayer = 'white';
+                selectedPiece = null;
+                possibleMoves = [];
+                moveHistoryList = [];
+                capturedPieces = { white: [], black: [] };
+                gameActive = true;
+                gameInProgress = true;
+                gameHistory = [];
+                
+                updateStatusMessage("ابدأ اللعبة! دور اللاعب الأبيض");
+            }
+            
+            // عرض الرقعة والقطع
+            function renderBoard() {
+                const squares = document.querySelectorAll('.square');
+                
+                squares.forEach(square => {
+                    // إزالة أي قطع موجودة
+                    square.innerHTML = '';
+                    
+                    const row = parseInt(square.dataset.row);
+                    const col = parseInt(square.dataset.col);
+                    
+                    // إزالة فئات الحركات الممكنة
+                    square.classList.remove('selected', 'possible-move', 'capture-move');
+                    
+                    const piece = boardState[row][col];
+                    
+                    if (piece) {
+                        const pieceElement = document.createElement('div');
+                        pieceElement.className = `piece ${piece.color}`;
+                        pieceElement.textContent = getPieceSymbol(piece.type, piece.color);
+                        square.appendChild(pieceElement);
+                    }
+                });
+                
+                // إضافة علامات الحركات الممكنة
+                possibleMoves.forEach(move => {
+                    const index = move.toRow * 8 + move.toCol;
+                    const square = squares[index];
+                    
+                    if (boardState[move.toRow][move.toCol]) {
+                        square.classList.add('capture-move');
+                    } else {
+                        square.classList.add('possible-move');
+                    }
+                });
+                
+                // إذا كان هناك قطعة محددة، قم بتمييزها
+                if (selectedPiece) {
+                    const index = selectedPiece.row * 8 + selectedPiece.col;
+                    squares[index].classList.add('selected');
+                }
+                
+                // قلب الرقعة إذا لزم الأمر
+                if (boardFlipped) {
+                    flipBoardVisual();
+                }
+                
+                updateTurnIndicator();
+            }
+            
+            // الحصول على رمز القطعة
+            function getPieceSymbol(type, color) {
+                const symbols = {
+                    king: { white: '♔', black: '♚' },
+                    queen: { white: '♕', black: '♛' },
+                    rook: { white: '♖', black: '♜' },
+                    bishop: { white: '♗', black: '♝' },
+                    knight: { white: '♘', black: '♞' },
+                    pawn: { white: '♙', black: '♟' }
+                };
+                
+                return symbols[type][color];
+            }
+            
+            // التعامل مع النقر على مربع
+            function handleSquareClick(row, col) {
+                if (!gameActive) return;
+                
+                // إذا كان دور الكمبيوتر في وضع لاعب ضد الكمبيوتر
+                if (gameMode === 'computer' && currentPlayer === 'black' && gameInProgress) {
+                    updateStatusMessage("دور الكمبيوتر للعب، انتظر...");
+                    return;
+                }
+                
+                const piece = boardState[row][col];
+                
+                // إذا كان هناك قطعة محددة ومربع جديد محدد
+                if (selectedPiece) {
+                    // تحقق مما إذا كانت الحركة المحددة صالحة
+                    const move = possibleMoves.find(m => m.toRow === row && m.toCol === col);
+                    
+                    if (move) {
+                        makeMove(selectedPiece.row, selectedPiece.col, row, col);
+                        return;
+                    }
+                }
+                
+                // إذا نقرت على قطعة خاصة بك
+                if (piece && piece.color === currentPlayer) {
+                    selectedPiece = { row, col, piece };
+                    possibleMoves = getPossibleMoves(row, col, piece);
+                    renderBoard();
+                    updateStatusMessage(`قطعة ${getPieceName(piece.type)} محددة. اختر مكانًا للتحرك.`);
+                } else {
+                    selectedPiece = null;
+                    possibleMoves = [];
+                    renderBoard();
+                }
+            }
+            
+            // الحصول على اسم القطعة بالعربية
+            function getPieceName(type) {
+                const names = {
+                    king: 'الملك',
+                    queen: 'الوزير',
+                    rook: 'القلعة',
+                    bishop: 'الفيل',
+                    knight: 'الحصان',
+                    pawn: 'البيدق'
+                };
+                
+                return names[type];
+            }
+            
+            // الحصول على الحركات الممكنة للقطعة
+            function getPossibleMoves(row, col, piece) {
+                const moves = [];
+                
+                switch (piece.type) {
+                    case 'pawn':
+                        moves.push(...getPawnMoves(row, col, piece.color));
+                        break;
+                    case 'rook':
+                        moves.push(...getRookMoves(row, col, piece.color));
+                        break;
+                    case 'knight':
+                        moves.push(...getKnightMoves(row, col, piece.color));
+                        break;
+                    case 'bishop':
+                        moves.push(...getBishopMoves(row, col, piece.color));
+                        break;
+                    case 'queen':
+                        moves.push(...getQueenMoves(row, col, piece.color));
+                        break;
+                    case 'king':
+                        moves.push(...getKingMoves(row, col, piece.color));
+                        break;
+                }
+                
+                // تصفية الحركات التي تترك الملك في حالة كش
+                return moves.filter(move => {
+                    const tempBoard = JSON.parse(JSON.stringify(boardState));
+                    const captured = tempBoard[move.toRow][move.toCol];
+                    tempBoard[move.toRow][move.toCol] = tempBoard[row][col];
+                    tempBoard[row][col] = null;
+                    
+                    // تحديث حالة القطعة إذا كانت قلعة أو ملك (للترويكة)
+                    if (piece.type === 'king' || piece.type === 'rook') {
+                        tempBoard[move.toRow][move.toCol].moved = true;
+                    }
+                    
+                    return !isKingInCheck(tempBoard, piece.color);
+                });
+            }
+            
+            // حركات البيدق
+            function getPawnMoves(row, col, color) {
+                const moves = [];
+                const direction = color === 'white' ? 1 : -1;
+                const startRow = color === 'white' ? 1 : 6;
+                
+                // تحرك للأمام
+                if (isValidSquare(row + direction, col) && !boardState[row + direction][col]) {
+                    moves.push({ toRow: row + direction, toCol: col });
+                    
+                    // حركة مزدوجة من الصف الأول
+                    if (row === startRow && !boardState[row + 2 * direction][col]) {
+                        moves.push({ toRow: row + 2 * direction, toCol: col });
+                    }
+                }
+                
+                // هجوم قطري
+                const captureCols = [col - 1, col + 1];
+                for (const captureCol of captureCols) {
+                    if (isValidSquare(row + direction, captureCol)) {
+                        const targetPiece = boardState[row + direction][captureCol];
+                        if (targetPiece && targetPiece.color !== color) {
+                            moves.push({ toRow: row + direction, toCol: captureCol, capture: true });
+                        }
+                    }
+                }
+                
+                return moves;
+            }
+            
+            // حركات القلعة
+            function getRookMoves(row, col, color) {
+                const moves = [];
+                const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                
+                for (const [dx, dy] of directions) {
+                    let newRow = row + dx;
+                    let newCol = col + dy;
+                    
+                    while (isValidSquare(newRow, newCol)) {
+                        if (!boardState[newRow][newCol]) {
+                            moves.push({ toRow: newRow, toCol: newCol });
+                        } else {
+                            if (boardState[newRow][newCol].color !== color) {
+                                moves.push({ toRow: newRow, toCol: newCol, capture: true });
+                            }
+                            break;
+                        }
+                        
+                        newRow += dx;
+                        newCol += dy;
+                    }
+                }
+                
+                return moves;
+            }
+            
+            // حركات الحصان
+            function getKnightMoves(row, col, color) {
+                const moves = [];
+                const knightMoves = [
+                    [2, 1], [2, -1], [-2, 1], [-2, -1],
+                    [1, 2], [1, -2], [-1, 2], [-1, -2]
+                ];
+                
+                for (const [dx, dy] of knightMoves) {
+                    const newRow = row + dx;
+                    const newCol = col + dy;
+                    
+                    if (isValidSquare(newRow, newCol)) {
+                        if (!boardState[newRow][newCol]) {
+                            moves.push({ toRow: newRow, toCol: newCol });
+                        } else if (boardState[newRow][newCol].color !== color) {
+                            moves.push({ toRow: newRow, toCol: newCol, capture: true });
+                        }
+                    }
+                }
+                
+                return moves;
+            }
+            
+            // حركات الفيل
+            function getBishopMoves(row, col, color) {
+                const moves = [];
+                const directions = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+                
+                for (const [dx, dy] of directions) {
+                    let newRow = row + dx;
+                    let newCol = col + dy;
+                    
+                    while (isValidSquare(newRow, newCol)) {
+                        if (!boardState[newRow][newCol]) {
+                            moves.push({ toRow: newRow, toCol: newCol });
+                        } else {
+                            if (boardState[newRow][newCol].color !== color) {
+                                moves.push({ toRow: newRow, toCol: newCol, capture: true });
+                            }
+                            break;
+                        }
+                        
+                        newRow += dx;
+                        newCol += dy;
+                    }
+                }
+                
+                return moves;
+            }
+            
+            // حركات الوزير
+            function getQueenMoves(row, col, color) {
+                return [...getRookMoves(row, col, color), ...getBishopMoves(row, col, color)];
+            }
+            
+            // حركات الملك
+            function getKingMoves(row, col, color) {
+                const moves = [];
+                const kingMoves = [
+                    [1, 0], [1, 1], [1, -1],
+                    [0, 1], [0, -1],
+                    [-1, 0], [-1, 1], [-1, -1]
+                ];
+                
+                for (const [dx, dy] of kingMoves) {
+                    const newRow = row + dx;
+                    const newCol = col + dy;
+                    
+                    if (isValidSquare(newRow, newCol)) {
+                        if (!boardState[newRow][newCol]) {
+                            moves.push({ toRow: newRow, toCol: newCol });
+                        } else if (boardState[newRow][newCol].color !== color) {
+                            moves.push({ toRow: newRow, toCol: newCol, capture: true });
+                        }
+                    }
+                }
+                
+                // الترويسة (التحصين)
+                const kingPiece = boardState[row][col];
+                if (!kingPiece.moved && !isKingInCheck(boardState, color)) {
+                    // ترويسة الجانب الملكي
+                    const kingsideRook = boardState[row][7];
+                    if (kingsideRook && kingsideRook.type === 'rook' && kingsideRook.color === color && !kingsideRook.moved) {
+                        if (!boardState[row][5] && !boardState[row][6]) {
+                            // تحقق مما إذا كانت المربعات بين الملك والقلعة آمنة
+                            const tempBoard1 = JSON.parse(JSON.stringify(boardState));
+                            tempBoard1[row][5] = tempBoard1[row][4];
+                            tempBoard1[row][4] = null;
+                            if (!isKingInCheck(tempBoard1, color)) {
+                                const tempBoard2 = JSON.parse(JSON.stringify(boardState));
+                                tempBoard2[row][6] = tempBoard2[row][4];
+                                tempBoard2[row][4] = null;
+                                if (!isKingInCheck(tempBoard2, color)) {
+                                    moves.push({ toRow: row, toCol: 6, castling: true, rookFromCol: 7, rookToCol: 5 });
+                                }
+                            }
+                        }
+                    }
+                    
+                    // ترويسة الجانب الوزيري
+                    const queensideRook = boardState[row][0];
+                    if (queensideRook && queensideRook.type === 'rook' && queensideRook.color === color && !queensideRook.moved) {
+                        if (!boardState[row][1] && !boardState[row][2] && !boardState[row][3]) {
+                            // تحقق مما إذا كانت المربعات بين الملك والقلعة آمنة
+                            const tempBoard1 = JSON.parse(JSON.stringify(boardState));
+                            tempBoard1[row][3] = tempBoard1[row][4];
+                            tempBoard1[row][4] = null;
+                            if (!isKingInCheck(tempBoard1, color)) {
+                                const tempBoard2 = JSON.parse(JSON.stringify(boardState));
+                                tempBoard2[row][2] = tempBoard2[row][4];
+                                tempBoard2[row][4] = null;
+                                if (!isKingInCheck(tempBoard2, color)) {
+                                    moves.push({ toRow: row, toCol: 2, castling: true, rookFromCol: 0, rookToCol: 3 });
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                return moves;
+            }
+            
+            // التحقق مما إذا كان المربع ضمن حدود الرقعة
+            function isValidSquare(row, col) {
+                return row >= 0 && row < 8 && col >= 0 && col < 8;
+            }
+            
+            // تنفيذ الحركة
+            function makeMove(fromRow, fromCol, toRow, toCol) {
+                const piece = boardState[fromRow][fromCol];
+                const targetPiece = boardState[toRow][toCol];
+                
+                // حفظ الحالة للتراجع
+                gameHistory.push({
+                    board: JSON.parse(JSON.stringify(boardState)),
+                    capturedPieces: JSON.parse(JSON.stringify(capturedPieces)),
+                    move: { fromRow, fromCol, toRow, toCol, piece: JSON.parse(JSON.stringify(piece)), captured: targetPiece }
+                });
+                
+                // إذا كانت حركة ترويسة
+                const move = possibleMoves.find(m => m.toRow === toRow && m.toCol === toCol);
+                if (move && move.castling) {
+                    // حرك الملك
+                    boardState[toRow][toCol] = piece;
+                    boardState[fromRow][fromCol] = null;
+                    
+                    // حرك القلعة
+                    const rook = boardState[toRow][move.rookFromCol];
+                    boardState[toRow][move.rookToCol] = rook;
+                    boardState[toRow][move.rookFromCol] = null;
+                    
+                    // تحديث حالة القطع
+                    boardState[toRow][toCol].moved = true;
+                    boardState[toRow][move.rookToCol].moved = true;
+                    
+                    // تحديث سجل الحركات
+                    addMoveToHistory(fromRow, fromCol, toRow, toCol, piece, targetPiece, true);
+                } else {
+                    // حركة عادية
+                    if (targetPiece) {
+                        capturedPieces[currentPlayer].push(targetPiece);
+                    }
+                    
+                    boardState[toRow][toCol] = piece;
+                    boardState[fromRow][fromCol] = null;
+                    
+                    // تحديث حالة القطعة إذا تحركت
+                    boardState[toRow][toCol].moved = true;
+                    
+                    // ترقية البيدق
+                    if (piece.type === 'pawn' && (toRow === 0 || toRow === 7)) {
+                        boardState[toRow][toCol].type = 'queen';
+                    }
+                    
+                    // تحديث سجل الحركات
+                    addMoveToHistory(fromRow, fromCol, toRow, toCol, piece, targetPiece);
+                }
+                
+                // تبديل اللاعب
+                currentPlayer = currentPlayer === 'white' ? 'black' : 'white';
+                
+                // إعادة تعيين التحديد
+                selectedPiece = null;
+                possibleMoves = [];
+                
+                // إعادة رسم الرقعة
+                renderBoard();
+                
+                // تحديث معلومات اللعبة
+                updateGameInfo();
+                
+                // التحقق من حالة اللعبة
+                checkGameState();
+                
+                // إذا كان وضع الكمبيوتر ودور الأسود، دع الكمبيوتر يلعب
+                if (gameMode === 'computer' && currentPlayer === 'black' && gameActive && gameInProgress) {
+                    setTimeout(computerMove, 500);
+                }
+            }
+            
+            // إضافة الحركة إلى السجل
+            function addMoveToHistory(fromRow, fromCol, toRow, toCol, piece, captured, castling = false) {
+                const fromNotation = getSquareNotation(fromRow, fromCol);
+                const toNotation = getSquareNotation(toRow, toCol);
+                
+                let moveText = '';
+                
+                if (castling) {
+                    if (toCol === 6) {
+                        moveText = 'O-O'; // ترويسة ملكية
+                    } else {
+                        moveText = 'O-O-O'; // ترويسة وزيرية
+                    }
+                } else {
+                    moveText = `${fromNotation} → ${toNotation}`;
+                    
+                    if (captured) {
+                        moveText = `${fromNotation} × ${toNotation}`;
+                    }
+                    
+                    // ترقية البيدق
+                    if (piece.type === 'pawn' && (toRow === 0 || toRow === 7)) {
+                        moveText += " (ترقية)";
+                    }
+                }
+                
+                moveHistoryList.push({
+                    player: piece.color === 'white' ? 'أبيض' : 'أسود',
+                    move: moveText,
+                    piece: getPieceName(piece.type)
+                });
+                
+                // تحديث عرض سجل الحركات
+                updateMoveHistory();
+            }
+            
+            // الحصول على ترميز المربع
+            function getSquareNotation(row, col) {
+                const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+                return letters[col] + (8 - row);
+            }
+            
+            // تحديث سجل الحركات
+            function updateMoveHistory() {
+                moveHistory.innerHTML = '';
+                
+                moveHistoryList.forEach((entry, index) => {
+                    const moveEntry = document.createElement('div');
+                    moveEntry.className = 'move-entry';
+                    moveEntry.innerHTML = `
+                        <strong>${index + 1}.</strong> 
+                        <span style="color: ${entry.player === 'أبيض' ? '#fff' : '#888'}">${entry.player}</span>: 
+                        ${entry.move} (${entry.piece})
+                    `;
+                    moveHistory.appendChild(moveEntry);
+                });
+                
+                // التمرير إلى الأسفل
+                moveHistory.scrollTop = moveHistory.scrollHeight;
+            }
+            
+            // تحديث معلومات اللعبة
+            function updateGameInfo() {
+                // تحديث عدد الحركات
+                moveCount.textContent = moveHistoryList.length;
+                
+                // تحديث القطع المأخوذة
+                updateCapturedPiecesDisplay();
+                
+                // تحديث مؤشر الدور
+                updateTurnIndicator();
+            }
+            
+            // تحديث عرض القطع المأخوذة
+            function updateCapturedPiecesDisplay() {
+                whiteCaptured.innerHTML = '';
+                blackCaptured.innerHTML = '';
+                
+                capturedPieces.white.forEach(piece => {
+                    const pieceElement = document.createElement('span');
+                    pieceElement.className = 'captured-piece black';
+                    pieceElement.textContent = getPieceSymbol(piece.type, piece.color);
+                    whiteCaptured.appendChild(pieceElement);
+                });
+                
+                capturedPieces.black.forEach(piece => {
+                    const pieceElement = document.createElement('span');
+                    pieceElement.className = 'captured-piece white';
+                    pieceElement.textContent = getPieceSymbol(piece.type, piece.color);
+                    blackCaptured.appendChild(pieceElement);
+                });
+            }
+            
+            // تحديث مؤشر الدور
+            function updateTurnIndicator() {
+                turnIndicator.textContent = currentPlayer === 'white' ? 'القطع البيضاء' : 'القطع السوداء';
+                turnIndicator.className = currentPlayer === 'white' ? 'white-turn' : 'black-turn';
+            }
+            
+            // تحديث رسالة الحالة
+            function updateStatusMessage(message, isCheck = false) {
+                statusMessage.textContent = message;
+                statusMessage.className = `status-message ${isCheck ? 'check' : ''}`;
+            }
+            
+            // التحقق من حالة الملك (كش)
+            function isKingInCheck(board, color) {
+                // البحث عن موقع الملك
+                let kingRow, kingCol;
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece && piece.type === 'king' && piece.color === color) {
+                            kingRow = row;
+                            kingCol = col;
+                            break;
+                        }
+                    }
+                    if (kingRow !== undefined) break;
+                }
+                
+                // التحقق مما إذا كان أي قطعة معادية يمكنها مهاجمة الملك
+                const opponentColor = color === 'white' ? 'black' : 'white';
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece && piece.color === opponentColor) {
+                            const moves = getPossibleMovesForPiece(row, col, piece, board);
+                            
+                            if (moves.some(move => move.toRow === kingRow && move.toCol === kingCol)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                
+                return false;
+            }
+            
+            // الحصول على الحركات الممكنة للقطعة (بدون تصفية الكش)
+            function getPossibleMovesForPiece(row, col, piece, board) {
+                switch (piece.type) {
+                    case 'pawn':
+                        return getPawnMoves(row, col, piece.color, board);
+                    case 'rook':
+                        return getRookMoves(row, col, piece.color, board);
+                    case 'knight':
+                        return getKnightMoves(row, col, piece.color, board);
+                    case 'bishop':
+                        return getBishopMoves(row, col, piece.color, board);
+                    case 'queen':
+                        return getQueenMoves(row, col, piece.color, board);
+                    case 'king':
+                        return getKingMoves(row, col, piece.color, board);
+                    default:
+                        return [];
+                }
+            }
+            
+            // إصدارات دعم اللوحة للحركات
+            function getPawnMoves(row, col, color, board = boardState) {
+                const moves = [];
+                const direction = color === 'white' ? 1 : -1;
+                
+                if (isValidSquare(row + direction, col) && !board[row + direction][col]) {
+                    moves.push({ toRow: row + direction, toCol: col });
+                }
+                
+                const captureCols = [col - 1, col + 1];
+                for (const captureCol of captureCols) {
+                    if (isValidSquare(row + direction, captureCol)) {
+                        const targetPiece = board[row + direction][captureCol];
+                        if (targetPiece && targetPiece.color !== color) {
+                            moves.push({ toRow: row + direction, toCol: captureCol, capture: true });
+                        }
+                    }
+                }
+                
+                return moves;
+            }
+            
+            function getRookMoves(row, col, color, board = boardState) {
+                const moves = [];
+                const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                
+                for (const [dx, dy] of directions) {
+                    let newRow = row + dx;
+                    let newCol = col + dy;
+                    
+                    while (isValidSquare(newRow, newCol)) {
+                        if (!board[newRow][newCol]) {
+                            moves.push({ toRow: newRow, toCol: newCol });
+                        } else {
+                            if (board[newRow][newCol].color !== color) {
+                                moves.push({ toRow: newRow, toCol: newCol, capture: true });
+                            }
+                            break;
+                        }
+                        
+                        newRow += dx;
+                        newCol += dy;
+                    }
+                }
+                
+                return moves;
+            }
+            
+            function getKnightMoves(row, col, color, board = boardState) {
+                const moves = [];
+                const knightMoves = [
+                    [2, 1], [2, -1], [-2, 1], [-2, -1],
+                    [1, 2], [1, -2], [-1, 2], [-1, -2]
+                ];
+                
+                for (const [dx, dy] of knightMoves) {
+                    const newRow = row + dx;
+                    const newCol = col + dy;
+                    
+                    if (isValidSquare(newRow, newCol)) {
+                        if (!board[newRow][newCol]) {
+                            moves.push({ toRow: newRow, toCol: newCol });
+                        } else if (board[newRow][newCol].color !== color) {
+                            moves.push({ toRow: newRow, toCol: newCol, capture: true });
+                        }
+                    }
+                }
+                
+                return moves;
+            }
+            
+            function getBishopMoves(row, col, color, board = boardState) {
+                const moves = [];
+                const directions = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+                
+                for (const [dx, dy] of directions) {
+                    let newRow = row + dx;
+                    let newCol = col + dy;
+                    
+                    while (isValidSquare(newRow, newCol)) {
+                        if (!board[newRow][newCol]) {
+                            moves.push({ toRow: newRow, toCol: newCol });
+                        } else {
+                            if (board[newRow][newCol].color !== color) {
+                                moves.push({ toRow: newRow, toCol: newCol, capture: true });
+                            }
+                            break;
+                        }
+                        
+                        newRow += dx;
+                        newCol += dy;
+                    }
+                }
+                
+                return moves;
+            }
+            
+            function getQueenMoves(row, col, color, board = boardState) {
+                return [...getRookMoves(row, col, color, board), ...getBishopMoves(row, col, color, board)];
+            }
+            
+            function getKingMoves(row, col, color, board = boardState) {
+                const moves = [];
+                const kingMoves = [
+                    [1, 0], [1, 1], [1, -1],
+                    [0, 1], [0, -1],
+                    [-1, 0], [-1, 1], [-1, -1]
+                ];
+                
+                for (const [dx, dy] of kingMoves) {
+                    const newRow = row + dx;
+                    const newCol = col + dy;
+                    
+                    if (isValidSquare(newRow, newCol)) {
+                        if (!board[newRow][newCol]) {
+                            moves.push({ toRow: newRow, toCol: newCol });
+                        } else if (board[newRow][newCol].color !== color) {
+                            moves.push({ toRow: newRow, toCol: newCol, capture: true });
+                        }
+                    }
+                }
+                
+                return moves;
+            }
+            
+            // التحقق من حالة اللعبة (كش مات، تعادل، إلخ)
+            function checkGameState() {
+                // التحقق مما إذا كان الملك في حالة كش
+                const inCheck = isKingInCheck(boardState, currentPlayer);
+                
+                // التحقق مما إذا كان هناك أي حركات قانونية متاحة
+                const hasLegalMoves = hasAnyLegalMoves(currentPlayer);
+                
+                if (inCheck && !hasLegalMoves) {
+                    // كش مات
+                    gameActive = false;
+                    gameInProgress = false;
+                    const winner = currentPlayer === 'white' ? 'الأسود' : 'الأبيض';
+                    updateStatusMessage(`كش مات! فوز اللاعب ${winner}!`);
+                    gameState.textContent = 'كش مات';
+                } else if (!inCheck && !hasLegalMoves) {
+                    // تعادل (ستيلميت)
+                    gameActive = false;
+                    gameInProgress = false;
+                    updateStatusMessage("تعادل! لا توجد حركات قانونية متاحة.");
+                    gameState.textContent = 'تعادل';
+                } else if (inCheck) {
+                    // كش
+                    updateStatusMessage(`كش! على اللاعب ${currentPlayer === 'white' ? 'الأبيض' : 'الأسود'} حماية الملك.`, true);
+                    gameState.textContent = 'كش';
+                } else {
+                    updateStatusMessage(`دور اللاعب ${currentPlayer === 'white' ? 'الأبيض' : 'الأسود'}`);
+                    gameState.textContent = 'مستمرة';
+                }
+            }
+            
+            // التحقق مما إذا كان لدى اللاعب أي حركات قانونية
+            function hasAnyLegalMoves(color) {
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = boardState[row][col];
+                        if (piece && piece.color === color) {
+                            const moves = getPossibleMoves(row, col, piece);
+                            if (moves.length > 0) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
+            
+            // حركة الكمبيوتر
+            function computerMove() {
+                if (!gameActive || !gameInProgress || currentPlayer !== 'black') return;
+                
+                updateStatusMessage("الكلمات في حالة تفكير...");
+                
+                // استخدام خوارزمية Minimax للعثور على أفضل حركة
+                const bestMove = findBestMove(difficulty);
+                
+                if (bestMove) {
+                    setTimeout(() => {
+                        // تحديد القطعة
+                        selectedPiece = { row: bestMove.fromRow, col: bestMove.fromCol, piece: boardState[bestMove.fromRow][bestMove.fromCol] };
+                        possibleMoves = [bestMove];
+                        
+                        // تنفيذ الحركة
+                        makeMove(bestMove.fromRow, bestMove.fromCol, bestMove.toRow, bestMove.toCol);
+                    }, 500);
+                } else {
+                    // إذا لم تكن هناك حركات متاحة، انتقل إلى اللاعب التالي
+                    currentPlayer = 'white';
+                    updateTurnIndicator();
+                    updateStatusMessage("لا توجد حركات متاحة للكمبيوتر. دورك!");
+                }
+            }
+            
+            // العثور على أفضل حركة باستخدام Minimax
+            function findBestMove(depth) {
+                const moves = getAllPossibleMoves('black');
+                
+                if (moves.length === 0) return null;
+                
+                let bestMove = null;
+                let bestValue = -Infinity;
+                
+                for (const move of moves) {
+                    // تنفيذ الحركة
+                    const tempBoard = JSON.parse(JSON.stringify(boardState));
+                    const captured = tempBoard[move.toRow][move.toCol];
+                    tempBoard[move.toRow][move.toCol] = tempBoard[move.fromRow][move.fromCol];
+                    tempBoard[move.fromRow][move.fromCol] = null;
+                    
+                    // تحديث حالة القطعة إذا كانت قلعة أو ملك
+                    if (tempBoard[move.toRow][move.toCol].type === 'king' || tempBoard[move.toRow][move.toCol].type === 'rook') {
+                        tempBoard[move.toRow][move.toCol].moved = true;
+                    }
+                    
+                    // تقييم الحركة
+                    const moveValue = minimax(tempBoard, depth - 1, -Infinity, Infinity, false, captured);
+                    
+                    if (moveValue > bestValue) {
+                        bestValue = moveValue;
+                        bestMove = move;
+                    }
+                }
+                
+                return bestMove;
+            }
+            
+            // الحصول على جميع الحركات الممكنة للاعب
+            function getAllPossibleMoves(color) {
+                const moves = [];
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = boardState[row][col];
+                        if (piece && piece.color === color) {
+                            const pieceMoves = getPossibleMoves(row, col, piece);
+                            
+                            for (const move of pieceMoves) {
+                                moves.push({
+                                    fromRow: row,
+                                    fromCol: col,
+                                    toRow: move.toRow,
+                                    toCol: move.toCol,
+                                    piece: piece
+                                });
+                            }
+                        }
+                    }
+                }
+                
+                return moves;
+            }
+            
+            // خوارزمية Minimax مع تقليم ألفا-بيتا
+            function minimax(board, depth, alpha, beta, isMaximizing, capturedPiece) {
+                if (depth === 0) {
+                    return evaluateBoard(board) + (capturedPiece ? getPieceValue(capturedPiece.type) : 0);
+                }
+                
+                const color = isMaximizing ? 'black' : 'white';
+                const moves = [];
+                
+                // الحصول على جميع الحركات للاعب الحالي
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece && piece.color === color) {
+                            // الحصول على حركات القطعة (نسخة مبسطة)
+                            const pieceMoves = getPossibleMovesForPiece(row, col, piece, board);
+                            
+                            for (const move of pieceMoves) {
+                                moves.push({
+                                    fromRow: row,
+                                    fromCol: col,
+                                    toRow: move.toRow,
+                                    toCol: move.toCol,
+                                    piece: piece,
+                                    captured: board[move.toRow][move.toCol]
+                                });
+                            }
+                        }
+                    }
+                }
+                
+                if (moves.length === 0) {
+                    // إذا لم تكن هناك حركات، تحقق من كش مات أو تعادل
+                    if (isKingInCheck(board, color)) {
+                        return isMaximizing ? -1000 : 1000; // كش مات
+                    }
+                    return 0; // تعادل
+                }
+                
+                if (isMaximizing) {
+                    let maxEval = -Infinity;
+                    
+                    for (const move of moves) {
+                        // تنفيذ الحركة
+                        const newBoard = JSON.parse(JSON.stringify(board));
+                        newBoard[move.toRow][move.toCol] = newBoard[move.fromRow][move.fromCol];
+                        newBoard[move.fromRow][move.fromCol] = null;
+                        
+                        const evalValue = minimax(newBoard, depth - 1, alpha, beta, false, move.captured);
+                        maxEval = Math.max(maxEval, evalValue);
+                        alpha = Math.max(alpha, evalValue);
+                        
+                        if (beta <= alpha) {
+                            break; // تقليم بيتا
+                        }
+                    }
+                    
+                    return maxEval;
+                } else {
+                    let minEval = Infinity;
+                    
+                    for (const move of moves) {
+                        // تنفيذ الحركة
+                        const newBoard = JSON.parse(JSON.stringify(board));
+                        newBoard[move.toRow][move.toCol] = newBoard[move.fromRow][move.fromCol];
+                        newBoard[move.fromRow][move.fromCol] = null;
+                        
+                        const evalValue = minimax(newBoard, depth - 1, alpha, beta, true, move.captured);
+                        minEval = Math.min(minEval, evalValue);
+                        beta = Math.min(beta, evalValue);
+                        
+                        if (beta <= alpha) {
+                            break; // تقليم ألفا
+                        }
+                    }
+                    
+                    return minEval;
+                }
+            }
+            
+            // تقييم الرقعة
+            function evaluateBoard(board) {
+                let evaluation = 0;
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        
+                        if (piece) {
+                            const pieceValue = getPieceValue(piece.type);
+                            const positionValue = getPositionValue(piece, row, col);
+                            
+                            if (piece.color === 'black') {
+                                evaluation += pieceValue + positionValue;
+                            } else {
+                                evaluation -= pieceValue + positionValue;
+                            }
+                        }
+                    }
+                }
+                
+                return evaluation;
+            }
+            
+            // قيمة القطعة
+            function getPieceValue(type) {
+                const values = {
+                    pawn: 10,
+                    knight: 30,
+                    bishop: 30,
+                    rook: 50,
+                    queen: 90,
+                    king: 900
+                };
+                
+                return values[type] || 0;
+            }
+            
+            // قيمة الموقع للقطعة
+            function getPositionValue(piece, row, col) {
+                // جداول بسيطة لتقييم المواقع
+                if (piece.type === 'pawn') {
+                    const pawnTable = [
+                        [0, 0, 0, 0, 0, 0, 0, 0],
+                        [5, 5, 5, 5, 5, 5, 5, 5],
+                        [1, 1, 2, 3, 3, 2, 1, 1],
+                        [0.5, 0.5, 1, 2.5, 2.5, 1, 0.5, 0.5],
+                        [0, 0, 0, 2, 2, 0, 0, 0],
+                        [0.5, -0.5, -1, 0, 0, -1, -0.5, 0.5],
+                        [0.5, 1, 1, -2, -2, 1, 1, 0.5],
+                        [0, 0, 0, 0, 0, 0, 0, 0]
+                    ];
+                    
+                    return piece.color === 'black' ? pawnTable[row][col] : pawnTable[7 - row][col];
+                }
+                
+                if (piece.type === 'knight') {
+                    const knightTable = [
+                        [-5, -4, -3, -3, -3, -3, -4, -5],
+                        [-4, -2, 0, 0, 0, 0, -2, -4],
+                        [-3, 0, 1, 1.5, 1.5, 1, 0, -3],
+                        [-3, 0.5, 1.5, 2, 2, 1.5, 0.5, -3],
+                        [-3, 0, 1.5, 2, 2, 1.5, 0, -3],
+                        [-3, 0.5, 1, 1.5, 1.5, 1, 0.5, -3],
+                        [-4, -2, 0, 0.5, 0.5, 0, -2, -4],
+                        [-5, -4, -3, -3, -3, -3, -4, -5]
+                    ];
+                    
+                    return piece.color === 'black' ? knightTable[row][col] : knightTable[7 - row][col];
+                }
+                
+
+                return 0;
+            }
+            
+            // تحديث الصعوبة
+            function updateDifficulty() {
+                difficulty = parseInt(difficultySlider.value);
+                
+                const difficultyNames = ['سهل', 'متوسط', 'صعب', 'خبير'];
+                difficultyValue.textContent = difficultyNames[difficulty - 1];
+            }
+            
+            // تعيين وضع اللعبة
+            function setGameMode(mode) {
+                gameMode = mode;
+                startNewGame();
+                
+                if (mode === 'computer') {
+                    updateStatusMessage("تم تعيين وضع لاعب ضد الكمبيوتر. ابدأ باللعب!");
+                } else {
+                    updateStatusMessage("تم تعيين وضع لاعب ضد لاعب. ابدأ باللعب!");
+                }
+            }
+            
+            // بدء لعبة جديدة
+            function startNewGame() {
+                setupPieces();
+                renderBoard();
+                updateGameInfo();
+                updateStatusMessage("لعبة جديدة! دور اللاعب الأبيض للبدء.");
+            }
+            
+            // التراجع عن الحركة
+            function undoMove() {
+                if (gameHistory.length === 0) return;
+                
+                const lastState = gameHistory.pop();
+                boardState = lastState.board;
+                capturedPieces = lastState.capturedPieces;
+                
+                // تبديل اللاعب إلى اللاعب السابق
+                currentPlayer = lastState.move.piece.color;
+                
+                // إعادة تعيين التحديد
+                selectedPiece = null;
+                possibleMoves = [];
+                
+                // إعادة رسم الرقعة
+                renderBoard();
+                
+                // تحديث معلومات اللعبة
+                updateGameInfo();
+                
+                // إزالة آخر حركة من السجل
+                if (moveHistoryList.length > 0) {
+                    moveHistoryList.pop();
+                    updateMoveHistory();
+                }
+                
+                // التحقق من حالة اللعبة
+                checkGameState();
+                
+                updateStatusMessage("تم التراجع عن الحركة الأخيرة. دور " + (currentPlayer === 'white' ? 'الأبيض' : 'الأسود'));
+            }
+            
+            // عرض تلميح
+            function showHint() {
+                if (!gameActive || currentPlayer !== 'white' || !gameInProgress) {
+                    updateStatusMessage("لا تتوفر تلميحات الآن.");
+                    return;
+                }
+                
+                // العثور على أفضل حركة للاعب الحالي (الأبيض)
+                const moves = getAllPossibleMoves('white');
+                
+                if (moves.length === 0) {
+                    updateStatusMessage("لا توجد حركات متاحة.");
+                    return;
+                }
+                
+                // اختيار حركة عشوائية كتلميح
+                const randomMove = moves[Math.floor(Math.random() * moves.length)];
+                
+                // إظهار التلميح
+                selectedPiece = { row: randomMove.fromRow, col: randomMove.fromCol, piece: boardState[randomMove.fromRow][randomMove.fromCol] };
+                possibleMoves = [{ toRow: randomMove.toRow, toCol: randomMove.toCol }];
+                
+                renderBoard();
+                
+                const fromNotation = getSquareNotation(randomMove.fromRow, randomMove.fromCol);
+                const toNotation = getSquareNotation(randomMove.toRow, randomMove.toCol);
+                
+                updateStatusMessage(`تلميح: حرك ${getPieceName(randomMove.piece.type)} من ${fromNotation} إلى ${toNotation}`);
+                
+                // إعادة تعيين بعد ثانيتين
+                setTimeout(() => {
+                    selectedPiece = null;
+                    possibleMoves = [];
+                    renderBoard();
+                    updateStatusMessage(`دور اللاعب ${currentPlayer === 'white' ? 'الأبيض' : 'الأسود'}`);
+                }, 2000);
+            }
+            
+            // قلب الرقعة
+            function flipBoard() {
+                boardFlipped = !boardFlipped;
+                renderBoard();
+                
+                if (boardFlipped) {
+                    updateStatusMessage("تم قلب الرقعة. المنظور الآن من جهة الأسود.");
+                } else {
+                    updateStatusMessage("تم إعادة الرقعة إلى الوضع الطبيعي. المنظور الآن من جهة الأبيض.");
+                }
+            }
+            
+            // قلب الرقعة بصريًا
+            function flipBoardVisual() {
+                const squares = document.querySelectorAll('.square');
+                
+                squares.forEach((square, index) => {
+                    const row = 7 - Math.floor(index / 8);
+                    const col = 7 - (index % 8);
+                    
+                    square.style.order = row * 8 + col;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

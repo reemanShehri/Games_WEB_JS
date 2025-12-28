@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors Challenge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.5);
+            color: #FFD700;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .game-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .player-section, .ai-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+        
+        .player-section:hover, .ai-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            color: #FFD700;
+        }
+        
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .choice-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 110px;
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 3.5rem;
+            color: white;
+        }
+        
+        .choice-btn:hover {
+            background-color: rgba(255, 215, 0, 0.2);
+            border-color: #FFD700;
+            transform: scale(1.1);
+        }
+        
+        .choice-btn.selected {
+            background-color: rgba(255, 215, 0, 0.3);
+            border-color: #FFD700;
+            box-shadow: 0 0 20px #FFD700;
+        }
+        
+        .ai-choice {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.2);
+            font-size: 7rem;
+            transition: all 0.1s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ai-choice.moving {
+            animation: pulse 0.5s infinite alternate;
+            border-color: #ff4757;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        
+        .ai-choice::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 71, 87, 0.3) 50%, transparent 70%);
+            z-index: 1;
+            opacity: 0;
+        }
+        
+        .ai-choice.moving::after {
+            animation: shine 1s infinite;
+        }
+        
+        @keyframes shine {
+            0% { opacity: 0; transform: translateX(-100%); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: translateX(100%); }
+        }
+        
+        .result-section {
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-text {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            min-height: 70px;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+        }
+        
+        .score {
+            font-size: 1.8rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px 30px;
+            border-radius: 15px;
+            min-width: 150px;
+        }
+        
+        .score-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #FFD700;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            padding: 15px 30px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .play-btn {
+            background: linear-gradient(to right, #4CAF50, #8BC34A);
+            color: white;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(to right, #ff4757, #ff6b81);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .action-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .instructions {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .instructions h3 {
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+        
+        .instructions p {
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+        
+        .history {
+            margin-top: 30px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .history h3 {
+            color: #FFD700;
+            margin-bottom: 15px;
+        }
+        
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .win {
+            color: #4CAF50;
+        }
+        
+        .lose {
+            color: #ff4757;
+        }
+        
+        .draw {
+            color: #FFD700;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .player-section, .ai-section {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .choice-btn {
+                width: 90px;
+                height: 90px;
+                font-size: 2.8rem;
+            }
+            
+            .ai-choice {
+                width: 180px;
+                height: 180px;
+                font-size: 6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-fist-raised"></i> Rock Paper Scissors <i class="fas fa-hand-scissors"></i></h1>
+            <p class="subtitle">Challenge the AI! The computer's choice keeps moving until you make your selection. Be quick and strategic!</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="player-section">
+                <h2 class="section-title">Your Choice</h2>
+                <p>Select your move below:</p>
+                <div class="choices">
+                    <div class="choice-btn" data-choice="rock" title="Rock">
+                        <i class="fas fa-fist-raised"></i>
+                    </div>
+                    <div class="choice-btn" data-choice="paper" title="Paper">
+                        <i class="fas fa-hand-paper"></i>
+                    </div>
+                    <div class="choice-btn" data-choice="scissors" title="Scissors">
+                        <i class="fas fa-hand-scissors"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ai-section">
+                <h2 class="section-title">AI Challenge</h2>
+                <p>AI is waiting for your choice...</p>
+                <div class="ai-choice moving">
+                    <i class="fas fa-question"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-section">
+            <div class="result-text">Make your move to start the game!</div>
+            
+            <div class="score-board">
+                <div class="score">
+                    Player
+                    <span class="score-value" id="player-score">0</span>
+                </div>
+                <div class="score">
+                    AI
+                    <span class="score-value" id="ai-score">0</span>
+                </div>
+                <div class="score">
+                    Draws
+                    <span class="score-value" id="draw-score">0</span>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="action-btn play-btn" id="play-btn">
+                    <i class="fas fa-play-circle"></i> Play Round
+                </button>
+                <button class="action-btn reset-btn" id="reset-btn">
+                    <i class="fas fa-redo-alt"></i> Reset Game
+                </button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to Play</h3>
+            <p>1. Select Rock, Paper, or Scissors by clicking on one of the hand icons.<br>
+               2. The AI's choice will keep changing until you make your selection.<br>
+               3. Click "Play Round" to see the result and update scores.<br>
+               4. Rock beats Scissors, Scissors beats Paper, Paper beats Rock.</p>
+        </div>
+        
+        <div class="history">
+            <h3>Round History</h3>
+            <div class="history-list" id="history-list">
+                <!-- History items will be added here -->
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Rock Paper Scissors Challenge _Reeman_&copy; 2025 | The AI waits for your move!</p>
+        </div>
+    </div>
+
+    <script>
+        // Game elements
+        const playerChoiceBtns = document.querySelectorAll('.choice-btn');
+        const aiChoiceElement = document.querySelector('.ai-choice');
+        const resultText = document.querySelector('.result-text');
+        const playerScoreElement = document.getElementById('player-score');
+        const aiScoreElement = document.getElementById('ai-score');
+        const drawScoreElement = document.getElementById('draw-score');
+        const playBtn = document.getElementById('play-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const historyList = document.getElementById('history-list');
+        
+        // Game variables
+        let playerChoice = null;
+        let aiChoice = null;
+        let scores = { player: 0, ai: 0, draw: 0 };
+        let aiInterval = null;
+        let roundPlayed = false;
+        let history = [];
+        
+        // Possible choices with their emojis
+        const choices = [
+            { name: 'rock', icon: 'fas fa-fist-raised', beats: 'scissors' },
+            { name: 'paper', icon: 'fas fa-hand-paper', beats: 'rock' },
+            { name: 'scissors', icon: 'fas fa-hand-scissors', beats: 'paper' }
+        ];
+        
+        // Initialize the game
+        function initGame() {
+            // Set up event listeners for player choice buttons
+            playerChoiceBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (roundPlayed) return;
+                    
+                    // Remove selected class from all buttons
+                    playerChoiceBtns.forEach(b => b.classList.remove('selected'));
+                    
+                    // Add selected class to clicked button
+                    btn.classList.add('selected');
+                    
+                    // Set player choice
+                    playerChoice = btn.getAttribute('data-choice');
+                    
+                    // Stop AI movement when player makes a choice
+                    stopAiMovement();
+                    
+                    // Enable the play button
+                    playBtn.disabled = false;
+                });
+            });
+            
+            // Set up play button
+            playBtn.addEventListener('click', playRound);
+            
+            // Set up reset button
+            resetBtn.addEventListener('click', resetGame);
+            
+            // Start AI movement
+            startAiMovement();
+            
+            // Disable play button initially
+            playBtn.disabled = true;
+        }
+        
+        // Start AI movement (changing choices)
+        function startAiMovement() {
+            if (aiInterval) clearInterval(aiInterval);
+            
+            aiInterval = setInterval(() => {
+                // Randomly select AI choice
+                const randomIndex = Math.floor(Math.random() * choices.length);
+                aiChoice = choices[randomIndex].name;
+                
+                // Update AI display
+                updateAiDisplay(choices[randomIndex].icon);
+            }, 100); // Change every 100ms for fast movement
+            
+            // Add moving class for animation
+            aiChoiceElement.classList.add('moving');
+        }
+        
+        // Stop AI movement
+        function stopAiMovement() {
+            if (aiInterval) {
+                clearInterval(aiInterval);
+                aiInterval = null;
+                aiChoiceElement.classList.remove('moving');
+            }
+        }
+        
+        // Update AI display with icon
+        function updateAiDisplay(iconClass) {
+            aiChoiceElement.innerHTML = `<i class="${iconClass}"></i>`;
+        }
+        
+        // Play a round of the game
+        function playRound() {
+            if (!playerChoice) {
+                resultText.textContent = "Please select your move first!";
+                return;
+            }
+            
+            // Make sure AI has a choice (should always have one)
+            if (!aiChoice) {
+                aiChoice = choices[Math.floor(Math.random() * choices.length)].name;
+            }
+            
+            // Get player and AI choice objects
+            const playerChoiceObj = choices.find(c => c.name === playerChoice);
+            const aiChoiceObj = choices.find(c => c.name === aiChoice);
+            
+            // Determine the winner
+            let result;
+            let resultClass;
+            
+            if (playerChoice === aiChoice) {
+                result = "It's a Draw!";
+                resultClass = "draw";
+                scores.draw++;
+            } else if (playerChoiceObj.beats === aiChoice) {
+                result = "You Win!";
+                resultClass = "win";
+                scores.player++;
+            } else {
+                result = "AI Wins!";
+                resultClass = "lose";
+                scores.ai++;
+            }
+            
+            // Update result text with animation
+            resultText.textContent = result;
+            resultText.className = `result-text ${resultClass}`;
+            
+            // Update scores
+            updateScores();
+            
+            // Add to history
+            addToHistory(playerChoice, aiChoice, result, resultClass);
+            
+            // Mark round as played
+            roundPlayed = true;
+            
+            // Disable play button until next selection
+            playBtn.disabled = true;
+            
+            // After 2 seconds, reset for next round
+            setTimeout(() => {
+                resetForNextRound();
+            }, 2000);
+        }
+        
+        // Reset for next round
+        function resetForNextRound() {
+            // Reset player choice
+            playerChoice = null;
+            playerChoiceBtns.forEach(btn => btn.classList.remove('selected'));
+            
+            // Reset result text
+            resultText.textContent = "Make your move for the next round!";
+            resultText.className = "result-text";
+            
+            // Start AI movement again
+            startAiMovement();
+            
+            // Enable player to make a choice
+            roundPlayed = false;
+        }
+        
+        // Update score displays
+        function updateScores() {
+            playerScoreElement.textContent = scores.player;
+            aiScoreElement.textContent = scores.ai;
+            drawScoreElement.textContent = scores.draw;
+        }
+        
+        // Add result to history
+        function addToHistory(playerChoice, aiChoice, result, resultClass) {
+            const historyItem = document.createElement('div');
+            historyItem.className = `history-item ${resultClass}`;
+            
+            // Get icons for player and AI choices
+            const playerIcon = choices.find(c => c.name === playerChoice).icon;
+            const aiIcon = choices.find(c => c.name === aiChoice).icon;
+            
+            historyItem.innerHTML = `
+                <span><i class="${playerIcon}"></i> Player: ${playerChoice}</span>
+                <span><i class="${aiIcon}"></i> AI: ${aiChoice}</span>
+                <span>${result}</span>
+            `;
+            
+            // Add to beginning of history list
+            historyList.insertBefore(historyItem, historyList.firstChild);
+            
+            // Limit history to 10 items
+            if (historyList.children.length > 10) {
+                historyList.removeChild(historyList.lastChild);
+            }
+        }
+        
+        // Reset the entire game
+        function resetGame() {
+            // Reset scores
+            scores = { player: 0, ai: 0, draw: 0 };
+            updateScores();
+            
+            // Reset choices
+            playerChoice = null;
+            aiChoice = null;
+            
+            // Reset UI
+            playerChoiceBtns.forEach(btn => btn.classList.remove('selected'));
+            resultText.textContent = "Game reset! Make your move to start again!";
+            resultText.className = "result-text";
+            
+            // Clear history
+            historyList.innerHTML = '';
+            
+            // Start AI movement
+            if (aiInterval) clearInterval(aiInterval);
+            startAiMovement();
+            
+            // Reset round state
+            roundPlayed = false;
+            playBtn.disabled = true;
+        }
+        
+        // Initialize the game when page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
